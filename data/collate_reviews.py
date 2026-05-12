@@ -132,7 +132,9 @@ benchmark_data.loc[benchmark_data['error'],'min_score']=pd.NA
 
 
 benchmark_data_final=benchmark_data[['study_id',   'mean_score', 'min_score',
-       'max_score',  'dimension','model',  'model_name','panel']].copy()
+       'max_score',  'dimension','model',  'model_name','panel','initial_review_arm_1__reviewer0',
+       'initial_review_arm_1__reviewer1', 'second_review_arm_1__reviewer0',
+       'second_review_arm_1__reviewer1']].copy()
 benchmark_data_final['variable_name']=benchmark_data['dimension'].map(v_names)
 
 

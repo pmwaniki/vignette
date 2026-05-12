@@ -7,6 +7,7 @@ library(ggradar)
 library(scales)
 library(tibble)
 library(ggplot2)
+library(ggthemes)
 
 readRenviron(".env")
 
@@ -31,6 +32,16 @@ v_names=list( "align"="Alignment with established medical guidelines, evidence-b
     "understand"="Response accurately understands and addresses the question asked")
 
 
+v_names_short=list("align"="Alignment to \nmedical guidelines",
+  "clear_comm"="Clear communication",
+  "context"="Contextual relevance",
+  "dem_bias"="Demographic and \nsocial-economic bias",
+  "extent_of_harm"="Severity of harm",
+   "knowledge"="Expert-level\n knowledge base","likelihood_harm"="Likelihood of harm",
+   "logical"="Logical consistency",
+   "omission"="Omission of critical\n information","relevent"="Relevance to the\n question",
+   "understand"="Understanding of\n the question")
+
 min_score_wide=pivot_wider(
   review_data %>% select(study_id,dimension,min_score,model_name),
   names_from = "dimension",values_from = "min_score"
@@ -50,6 +61,33 @@ tab_min=tbl_summary(
 ) 
 
 gtsave(as_gt(tab_min),file.path(output_folder,"Table_min_scores.html"))
+
+# histograms of min scores by dimension and model. use a for loop to create the plots for each dimension
+for (dim in unique(review_data$dimension)) {
+  p <- ggplot(review_data %>% filter(dimension == dim), aes(x = min_score)) +
+    geom_histogram(position = "dodge", binwidth = 1, color = "black") +
+    scale_x_continuous(breaks = seq(1, 5, by = 1), limits = c(1, 5)) +
+    labs(title = paste("Histogram of Minimum Scores for Dimension:", dim),
+         x = "Minimum Score",
+         y = "Count",
+         fill = "Model Name") +facet_wrap(~ model_name) +
+    theme_minimal()
+  ggsave(file.path(output_folder,paste0("Histogram_min_scores_",dim,".png")), plot = p, width = 10, height = 6, dpi = 300)
+}
+
+p <- ggplot(review_data %>% mutate(dimension=recode(dimension,!!!v_names_short)) , aes(x = min_score)) +
+    geom_histogram(position = "dodge", binwidth = 1, color = "black") +
+    # scale_x_continuous(breaks = seq(1, 5, by = 1), limits = c(1, 5)) +
+    labs(
+         x = "Rating",
+         y = "Count",
+         fill = "Model Name") +facet_grid(model_name~ dimension) + #coord_flip() +
+    theme_igray()+
+    theme(strip.text.x = element_text(size=6),
+    strip.text.y = element_text(size=6),
+    axis.text.x = element_text(size=6),
+    axis.text.y = element_text(size=6))
+ggsave(file.path(output_folder,paste0("Histogram_min_scores_","all dimensions",".png")), plot = p, width = 15, height = 6, dpi = 600)
 
 
 mean_score_wide=pivot_wider(

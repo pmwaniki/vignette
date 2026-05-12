@@ -224,6 +224,19 @@ pairwise_diff_by_domain <- function(fit, modelA, modelB,baseline_model="clinicia
 # Generate pairwise comparisons for all model pairs
 models <- levels(df$model)
 all_pairs <- combn(models, 2, simplify = FALSE)
+pairwise_results <- map_dfr(all_pairs, ~ pairwise_diff_
+                           prob_B_gt_A = mean(diff > 0),
+                           conf_low = quantile(diff, 0.025),
+                           conf_high = quantile(diff, 0.975))
+  }
+  bind_rows(results)
+}
+
+
+
+# Generate pairwise comparisons for all model pairs
+models <- levels(df$model)
+all_pairs <- combn(models, 2, simplify = FALSE)
 pairwise_results <- map_dfr(all_pairs, ~ pairwise_diff_by_domain(fit, .x[1], .x[2]))
 pairwise_results<-pairwise_results %>% mutate(modelA=if_else(modelA=="Intercept","clinician",modelA),
                                               modelB=if_else(modelB=="Intercept","clinician",modelB)) %>% 
